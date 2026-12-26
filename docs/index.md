@@ -1,4 +1,4 @@
-# MCP Server Template
+# mcpcraft
 
 ## 架构
 
@@ -13,29 +13,33 @@
 
 ## 添加新模块
 
-复制 `app/routers/example.py`，按以下步骤：
+模块 = 暴露 `mcp`（FastMCP）和 `router`（APIRouter）的 Python 模块。参考 `mcpcraft/routers/example.py`：
 
 ```python
-# 1. 创建新文件 app/routers/your_module.py
-mcp = FastMCP(name="your_module")
-router = APIRouter(prefix="/your_module", tags=["你的模块"])
+# my_module.py（放你的项目里）
+from fastapi import APIRouter
+from fastmcp import FastMCP
+
+mcp = FastMCP(name="my_module")
+router = APIRouter(prefix="/my_module", tags=["我的模块"])
+
 
 @mcp.tool()
 @router.get("/your_tool")
 async def your_tool(param: str) -> str:
     """工具描述（会给 LLM 看）"""
     return f"result: {param}"
-
-# 2. 在 app/main.py 中注册
-from fastmcp.utilities.lifespan import combine_lifespans
-from app.routers import your_module
-
-your_module_app = your_module.mcp.http_app(path="/", stateless_http=True)
-app.include_router(your_module.router)
-app.mount("/your_module", app=your_module_app)
-# 并把 your_module_app.lifespan 合并进 FastAPI lifespan：
-# app = FastAPI(lifespan=combine_lifespans(lifespan, your_module_app.lifespan))
 ```
+
+```python
+# 应用入口
+from mcpcraft import create_app
+import my_module
+
+app = create_app(extra_modules={"my_module": my_module}, with_example=True)
+```
+
+`create_app` 自动完成挂载、路由注册、lifespan 合并。
 
 ## 模块可同时做两件事
 

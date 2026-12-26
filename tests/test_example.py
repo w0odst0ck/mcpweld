@@ -26,5 +26,5 @@ def test_system_info(client: TestClient):
     response = client.get("/example/system_info")
     assert response.status_code == 200
     data = response.json()
-    assert data["project"] == "mcp-server-template"
+    assert data["project"] == "mcpcraft"
     assert "python_version" in data

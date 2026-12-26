@@ -28,7 +28,14 @@ logs/
 Thumbs.db
 
 # ── uv ──
-uv.lock
+# uv.lock 需纳入版本控制（Dockerfile COPY + uv sync --frozen 依赖它）
 
 # ── Milvus 本地数据 ──
 data/
+
+# coverage
+.coverage
+.coverage.*
+
+# 内部笔记（不进公开仓）
+memory/

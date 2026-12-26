@@ -1,173 +1,122 @@
-# MCP Server Template
+# mcpcraft
 
-通用 MCP Server 脚手架 — **FastAPI + FastMCP 集成模板**。
+可复用的 Python 库：**FastAPI + FastMCP 集成层**。用「模块」拼装 MCP server——每个模块同时暴露 MCP 工具（给 AI 调用）和 HTTP 端点（给普通客户端调用）。
 
-## 这是什么
+## 安装
 
-一个干净的起点，用来快速搭建 **MCP (Model Context Protocol) 服务**。
+```bash
+pip install mcpcraft
 
-MCP 是 AI 模型调用外部工具的协议标准。这个模板让你用最少的配置，把任意功能暴露为 AI 可调用的工具。
+# 可选：alembic 迁移依赖（仓库内 migrations/ 使用）
+pip install "mcpcraft[db]"
 
-```
-你的业务代码 → MCP Server → AI 智能体（Cursor / Claude / 自定义应用）
-```
-
-## 架构
-
-```
-FastAPI（主容器）
-├── CORS 中间件
-├── 生命周期管理
-├── FastAPI 路由（传统 HTTP）
-└── FastMCP 子应用（MCP 协议）
-    └── @mcp.tool() 工具
+# 可选：服务器性能增强（uvicorn[standard]：uvloop/httptools）
+pip install "mcpcraft[server]"
 ```
 
-**核心特点：**
-- 一个装饰器 = 同时支持 MCP 协议 + HTTP 接口
-- 多模块独立挂载，各模块互不干扰
-- 开箱即用的日志、配置、Docker 部署
+要求 Python 3.12+。
 
 ## 快速开始
 
-### 前置条件
+```python
+from mcpcraft import create_app
 
-- Python >= 3.12
-- [uv](https://docs.astral.sh/uv/getting-started/installation/)
-
-### 安装
-
-```shell
-# 克隆模板
-git clone <your-repo-url> my-mcp-server
-cd my-mcp-server
-
-# 安装依赖
-uv sync
-
-# 配置环境变量
-cp .env-sample .env
+app = create_app()                          # 空应用（/healthz）
+app = create_app(with_example=True)          # 加示例模块（/example）
 ```
 
-### 启动
-
-```shell
-# 方式一：uvicorn（推荐）
-uv run uvicorn app.main:app --reload
-
-# 方式二：python
-uv run python -m app.main
-
-# 方式三：fastapi CLI
-uv run fastapi dev app/main.py
+```bash
+uvicorn mcpcraft.main:app --reload
+curl http://127.0.0.1:8000/healthz
 ```
 
-### 验证
+### 挂载自己的模块
 
-```shell
-# HTTP 端点
-curl http://127.0.0.1:8000/example/hello
-# => "Hello, World! Running mcp-server-template v0.1.0"
-
-# MCP 协议端点（返回 MCP 端点信息，非 404 即挂载成功）
-curl http://127.0.0.1:8000/example
-```
-
-## 项目结构
-
-```
-mcp-server-template/
-│
-├── app/                    # 应用主目录
-│   ├── routers/            # MCP 工具 + FastAPI 路由
-│   │   ├── example.py      #   示例模块（供复制参考）
-│   │   └── __init__.py
-│   ├── utils/              # 工具函数
-│   │   └── log.py          #   日志（loguru）
-│   ├── __init__.py
-│   ├── config.py           # 配置管理（pydantic-settings）
-│   ├── dependencies.py     # 依赖注入
-│   └── main.py             # 应用入口
-│
-├── docs/                   # 文档
-├── migrations/             # Alembic 数据库迁移（可选）
-├── scripts/                # 开发脚本
-├── tests/                  # 测试
-│
-├── .env-sample             # 环境变量模板
-├── .gitignore
-├── .python-version
-├── alembic.ini
-├── docker-compose.yaml
-├── Dockerfile
-├── pyproject.toml
-└── README.md
-```
-
-## 添加新业务模块
-
-模板内置了 `example.py` 作为参考。新建模块：
-
-1. **复制 `app/routers/example.py`** 为 `app/routers/your_module.py`
-2. **修改模块内容** — 改名、改路由前缀、写你的工具函数
-3. **在 `app/main.py` 注册**
+一个「模块」= 一个 Python 模块，暴露 `mcp`（FastMCP 实例）和 `router`（APIRouter）两个属性：
 
 ```python
-# app/main.py
-from app.routers import your_module
-from fastmcp.utilities.lifespan import combine_lifespans
+# my_module.py
+from fastapi import APIRouter
+from fastmcp import FastMCP
 
-your_module_app = your_module.mcp.http_app(path="/", stateless_http=True)
-app.include_router(your_module.router)
-app.mount("/your_module", app=your_module_app)
+mcp = FastMCP(name="my_module")
+router = APIRouter(prefix="/my_module", tags=["我的模块"])
 
-# 同时把 your_module_app.lifespan 合并进 FastAPI 的 lifespan：
-# app = FastAPI(lifespan=combine_lifespans(lifespan, your_module_app.lifespan))
-```
 
-工具函数可以同时被 AI（通过 MCP）和浏览器（通过 HTTP）调用：
-
-```python
 @mcp.tool()
 @router.get("/search")
 async def search(query: str) -> list:
     """搜索知识库（此描述会暴露给 AI）"""
-    # 你的业务逻辑
-    return results
+    return [...]
 ```
 
-## 测试
+```python
+from mcpcraft import create_app
+from my_module import router
 
-```shell
-uv run pytest tests/ -v
+import my_module
+
+app = create_app(extra_modules={"my_module": my_module})
 ```
 
-## Docker 部署
+`create_app` 会自动：
 
-```shell
-# 构建
-docker build -t mcp-server:latest .
+1. 对每个模块的 `mcp` 调 `http_app()` 生成 ASGI 子应用，挂到 `/{模块名}`（MCP 协议端点）
+2. 把每个 `router` 注册到 FastAPI
+3. 用 `combine_lifespans` 合并各子应用与主应用的 lifespan
 
-# 启动
-docker compose up -d
-```
+挂载后 MCP 客户端连接 `http://host:port/{模块名}`。
 
-## 配置
+## 核心 API
 
-所有配置通过环境变量或 `.env` 文件管理，详见 `.env-sample`。
+| 名称 | 说明 |
+|---|---|
+| `create_app(extra_modules=None, *, with_example=False, configure_logging=True)` | 构建 FastAPI 应用，挂载并注册所有模块（`with_example=True` 才注册示例） |
+| `settings` | 配置实例（`mcpcraft.config.Settings`，读环境变量/.env） |
+| `Settings` | 配置类（PROJECT_NAME / HOST / PORT / CORS / LOG_* 等） |
+| `Loggers` / `log` | loguru 日志配置与实例（`Loggers.init_config()` 在应用启动 lifespan 中调用，可用 `configure_logging=False` 关掉） |
+| `mcpcraft.routers.example` | 内置示例模块（三种工具：hello / system_info / echo） |
 
-关键配置项：
+### 配置
 
-| 变量 | 说明 | 默认 |
+环境变量（或 `.env`，模板见 `.env-sample`）：
+
+| 变量 | 默认 | 说明 |
 |---|---|---|
-| `ENVIRONMENT` | 运行环境 | `dev` |
-| `HOST` | 监听地址 | `127.0.0.1` |
-| `PORT` | 监听端口 | `8000` |
-| `DATABASE_URL` | 数据库连接（可选） | `None` |
-| `LOG_LEVEL` | 日志级别 | `INFO` |
+| `PROJECT_NAME` | `mcpcraft` | 项目名 |
+| `ENVIRONMENT` | `dev` | dev / test / uat / prod |
+| `HOST` / `PORT` | `127.0.0.1` / `8000` | 监听地址 |
+| `RELOAD` | `true` | 仅 dev 环境有效 |
+| `BACKEND_CORS_ORIGINS` | localhost:3000, 5173 | 逗号分隔或 JSON 数组 |
+| `LOG_LEVEL` / `LOG_FILE` | `INFO` / `logs/mcpcraft.log` | 日志 |
+| `DATABASE_URL` | 未设置 | 可选，alembic 迁移用（需 `[db]` extra） |
 
-## 参考
+`.env` 默认**不加载**（库形态避免读宿主项目同名键）；需要时用 `MCPCRAFT_ENV_FILE=.env` 或绝对路径显式指定。
 
-- [MCP 官方文档](https://modelcontextprotocol.io/introduction)
-- [FastMCP 文档](https://github.com/jlowin/fastmcp)
-- [FastAPI 文档](https://fastapi.tiangolo.com/)
+## 项目结构
+
+```
+mcpcraft/
+├── __init__.py          # 公共 API：create_app / settings / log（惰性导出）
+├── factory.py           # create_app() 工厂（无模块级副作用）
+├── main.py              # 默认 app 实例（uvicorn mcpcraft.main:app）
+├── config.py            # pydantic-settings 配置
+├── dependencies.py      # 依赖注入占位
+├── routers/
+│   └── example.py       # 示例模块（复制它写自己的模块）
+└── utils/
+    └── log.py           # loguru 封装
+```
+
+## 开发
+
+```bash
+uv sync --extra db     # 仓库内 alembic 迁移需要 db extra
+pytest
+ruff check .
+uv build
+```
+
+## License
+
+MIT

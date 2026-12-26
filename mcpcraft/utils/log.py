@@ -1,7 +1,7 @@
 """日志工具 — 封装 loguru，支持文件轮转和控制台输出。
 
 用法:
-    from app.utils.log import log
+    from mcpcraft.utils.log import log
     log.info("服务启动")
     log.error("连接失败", exc_info=True)
 """
@@ -9,13 +9,18 @@ import sys
 
 from loguru import logger as _logger
 
-from app.config import settings
+from mcpcraft.config import settings
 
 
 class Loggers:
     """日志初始化器，在应用启动时调用。"""
 
     _initialized = False
+
+    @classmethod
+    def reset(cls) -> None:
+        """重置进程级初始化状态（供测试/嵌入方使用）。"""
+        cls._initialized = False
 
     @classmethod
     def init_config(cls) -> None:

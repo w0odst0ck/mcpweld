@@ -12,8 +12,10 @@
 
 注意: 该项目默认不强制要求数据库。如需数据库支持：
     1. 在 .env 中设置 DATABASE_URL
-    2. 取消 pyproject.toml 中 sqlmodel/alembic/pymysql 的注释
-    3. 运行 uv sync 安装依赖
+    2. 安装可选依赖：uv sync --extra db（或 pip install "mcpcraft[db]"）
+
+注意: migrations/ 与 alembic.ini 仅随仓库分发（wheel 不含），
+      下游项目需自行 alembic init 或复制本目录。
 """
 
 from logging.config import fileConfig
@@ -21,7 +23,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-from app.config import settings
+from mcpcraft.config import settings
 
 # Alembic 配置对象
 config = context.config
@@ -31,7 +33,7 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # 元数据（从业务模型导入）
-# from app.models import Base
+# from mcpcraft.models import Base
 # target_metadata = Base.metadata
 target_metadata = None
 

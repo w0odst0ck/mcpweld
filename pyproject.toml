@@ -1,41 +1,58 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "mcp-server-template"
+name = "mcpcraft"
 version = "0.1.0"
-description = "通用 MCP Server 脚手架 — FastAPI + FastMCP 集成模板"
+description = "Reusable FastAPI + FastMCP integration layer: build MCP servers from pluggable modules"
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "w0odst0ck", email = "3092683927@qq.com" },
+]
+keywords = [
+    "mcp",
+    "model-context-protocol",
+    "fastmcp",
+    "fastapi",
+    "server",
+    "agent",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
 dependencies = [
-    "fastapi[standard]>=0.116,<1",
-    "loguru==0.7.3",
+    "fastapi>=0.116,<1",
+    "loguru>=0.7,<1",
     "fastmcp>=3.4.6,<4",
-    "pydantic-settings==2.9.1",
-    "uvicorn[standard]>=0.34.0",
-    "rag-toolkit",
+    "pydantic-settings>=2.9,<3",
+    "uvicorn>=0.34.0",
 ]
 
-# ── 可选功能依赖（按需取消注释） ──────────────────────────────
-# 数据库
-# "sqlmodel>=0.0.24",
-# "alembic>=1.15.2",
-# "pymysql>=1.1.1",
-
-# 向量检索
-# "pymilvus>=2.5.8",
-
-# LLM
-# "openai>=1.79.0",
-# "httpx>=0.28.0",
+[project.optional-dependencies]
+# 服务器运行期增强（uvicorn[standard]：uvloop/httptools/watchfiles）
+server = ["uvicorn[standard]>=0.34.0"]  # 生产镜像需要 uvloop/httptools，见 Dockerfile
+# 数据库层（alembic 迁移，配合仓库内 migrations/ 使用）
+db = ["alembic>=1.15.2", "pymysql>=1.1.1", "sqlalchemy>=2.0,<3", "cryptography>=44"]
 
 [[tool.uv.index]]
 url = "https://pypi.tuna.tsinghua.edu.cn/simple/"
 default = true
 
-[tool.uv.sources]
-rag-toolkit = { path = "../Rag-Toolkit", editable = true }
-
 [dependency-groups]
 dev = [
     "coverage>=7.8.0",
+    "pytest-cov>=6.0",
+    # 本地开发/测试的完整工具链（运行期库本体只要上面 core deps）
+    "fastapi[standard]>=0.116,<1",
+    "uvicorn[standard]>=0.34.0",
     # fastmcp 自带 fastmcp CLI（dev/run/inspect），替代原 mcp[cli]
     "pytest>=8.3.5",
     "ruff>=0.11.10",
@@ -48,3 +65,9 @@ lint.select = ["E", "F", "I", "B", "W"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.packages.find]
+include = ["mcpcraft*"]
+
+[tool.setuptools.package-data]
+mcpcraft = ["py.typed"]

@@ -4,7 +4,7 @@
   1. 改名（如 product.py、knowledge.py）
   2. 修改 mcp 的 name 参数
   3. 修改 APIRouter 的 prefix 和 tags
-  4. 在 main.py 中注册 router 和 mount
+  4. 用 create_app(extra_modules={...}) 注册
 
 MCP 工具注解:
     - @mcp.tool() 装饰的方法会成为 MCP 协议可调用的工具
@@ -17,13 +17,13 @@ from typing import Dict, Optional
 from fastapi import APIRouter
 from fastmcp import FastMCP
 
-from app.config import settings
-from app.utils.log import log
+from mcpcraft.config import settings
+from mcpcraft.utils.log import log
 
 # ── MCP 实例 ──────────────────────────────────────────────────
 # name: MCP 工具命名空间，LLM 通过这个名字识别工具来源
 # 注意: fastmcp 3.x 起 stateless_http 不再作为构造参数，
-# 需在挂载时通过 http_app(stateless_http=True) 传入（见 app/main.py）
+# 需在挂载时通过 http_app(stateless_http=True) 传入（见 mcpcraft/factory.py 的 create_app）
 mcp = FastMCP(name="example")
 
 # ── FastAPI 路由 ──────────────────────────────────────────────

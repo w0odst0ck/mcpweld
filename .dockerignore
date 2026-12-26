@@ -9,3 +9,13 @@ logs
 *.log
 .DS_Store
 Thumbs.db
+memory
+tests
+scripts
+data/
+.coverage
+.coverage.*
+htmlcov/
+dist/
+build/
+*.egg-info/
