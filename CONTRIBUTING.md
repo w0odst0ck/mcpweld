@@ -3,8 +3,8 @@
 ## 开发环境
 
 ```bash
-git clone git@github.com:w0odst0ck/MCPForge.git
-cd MCPForge
+git clone git@github.com:w0odst0ck/mcpweld.git
+cd mcpweld
 uv sync --extra db          # dev 组 + alembic 迁移依赖
 ```
 

@@ -28,5 +28,5 @@
 ### Removed
 - 业务模块 mojin_chat、knowledge 摄入层及对应测试（只保留通用工具）
 
-[Unreleased]: https://github.com/w0odst0ck/MCPForge/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/w0odst0ck/MCPForge/releases/tag/v0.1.0
+[Unreleased]: https://github.com/w0odst0ck/mcpweld/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/w0odst0ck/mcpweld/releases/tag/v0.1.0
