@@ -19,7 +19,7 @@ def _package_version() -> str:
         from importlib.metadata import PackageNotFoundError
         from importlib.metadata import version as _pkg_version
 
-        return _pkg_version("mcpcraft")
+        return _pkg_version("mcpcraft-kit")
     except PackageNotFoundError:
         return "0.1.0"
 
