@@ -3,9 +3,9 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mcpcraft-kit"
+name = "mcpweld"
 version = "0.1.0"
-description = "Reusable FastAPI + FastMCP integration layer: build MCP servers from pluggable modules"
+description = "Weld FastAPI routes and FastMCP tools into one MCP server: a reusable integration layer"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"

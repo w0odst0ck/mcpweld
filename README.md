@@ -1,19 +1,19 @@
-# mcpcraft-kit
+# mcpweld
 
-> PyPI 发布名 `mcpcraft-kit`（`mcpcraft` 与已有项目 `mcp-craft` 撞名被 PyPI 驳回），import 名仍是 `mcpcraft`。
+> PyPI 发布名 `mcpweld`，import 名仍是 `mcpcraft`（`from mcpcraft import create_app`）。
 
 可复用的 Python 库：**FastAPI + FastMCP 集成层**。用「模块」拼装 MCP server——每个模块同时暴露 MCP 工具（给 AI 调用）和 HTTP 端点（给普通客户端调用）。
 
 ## 安装
 
 ```bash
-pip install mcpcraft-kit
+pip install mcpweld
 
 # 可选：alembic 迁移依赖（仓库内 migrations/ 使用）
-pip install "mcpcraft-kit[db]"
+pip install "mcpweld[db]"
 
 # 可选：服务器性能增强（uvicorn[standard]：uvloop/httptools）
-pip install "mcpcraft-kit[server]"
+pip install "mcpweld[server]"
 ```
 
 要求 Python 3.12+。
