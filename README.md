@@ -98,7 +98,7 @@ app = create_app(extra_modules={"my_module": my_module})
 ## 项目结构
 
 ```
-mcpcraft/
+src/mcpcraft/            # 源码（src layout）
 ├── __init__.py          # 公共 API：create_app / settings / log（惰性导出）
 ├── factory.py           # create_app() 工厂（无模块级副作用）
 ├── main.py              # 默认 app 实例（uvicorn mcpcraft.main:app）
@@ -108,6 +108,8 @@ mcpcraft/
 │   └── example.py       # 示例模块（复制它写自己的模块）
 └── utils/
     └── log.py           # loguru 封装
+tests/                   # 单元测试
+migrations/              # alembic 迁移（仓库内使用，需 [db] extra）
 ```
 
 ## 开发
@@ -122,3 +124,7 @@ uv build
 ## License
 
 MIT
+
+## 更新日志
+
+见 [CHANGELOG.md](CHANGELOG.md)。

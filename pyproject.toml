@@ -65,8 +65,10 @@ lint.select = ["E", "F", "I", "B", "W"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src", "."]
 
 [tool.setuptools.packages.find]
+where = ["src"]
 include = ["mcpcraft*"]
 
 [tool.setuptools.package-data]

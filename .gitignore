@@ -39,3 +39,13 @@ data/
 
 # 内部笔记（不进公开仓）
 memory/
+
+# 构建产物
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+dist/
+build/
